@@ -264,24 +264,16 @@ lmpModelMatrix <- function(lmpDataList) {
 
   if (length(nested_effects)>0){
     for (nested in nested_effects){
-      # id to replace the effect name
-      id_repl <- grep(pattern = nested, x = effectsNamesAll)
 
       left <- sub(x = nested,pattern = ":.*", replacement = "")
       right <- sub(x = nested,pattern = ".*:", replacement = ":")
 
-      for (k in seq_len(ncol(design))){
-        nam <- colnames(design)[k]
-        ident <- grep(nam, left)
+      # select effect names starting with left and ending with right
+      id <- startsWith(effectsNamesAll, left) &
+          endsWith(effectsNamesAll, right)
 
-        if (length(ident)>0){
-          for (i in levels(design[,nam])){
-            left[ident] <- sub(x = left[ident], pattern = i, replacement = "")
-          }
-        }
-      }
-
-      effectsNamesAll[id_repl] <- paste(left, right, sep = "")
+      # replace those effect names
+      effectsNamesAll[id] <-paste(left, right, sep = "")
     }
   }
 
